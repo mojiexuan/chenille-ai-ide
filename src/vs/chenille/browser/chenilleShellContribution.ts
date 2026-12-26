@@ -34,6 +34,9 @@ const HIDDEN_WELCOME_CATEGORIES = ['GitHub.copilot-chat#copilotWelcome'];
 export function registerChenilleDefaultConfigurations(): void {
 	Registry.as<IConfigurationRegistry>(ConfigurationExtensions.Configuration).registerDefaultConfigurations([{
 		overrides: {
+			// Chenille registers its core agent for local sessions. Keep new chats on that route.
+			'chat.defaultToCopilotHarness': false,
+			'chat.editor.preferCopilotHarness': false,
 			'chat.titleBar.signIn.enabled': false,
 			'chat.welcomePage.signIn.enabled': false,
 			'workbench.welcomePage.experimentalOnboarding': false,
@@ -54,11 +57,11 @@ export function registerChenilleMenu(): void {
 		order: 0.5,
 	});
 
-	registerMenuCommand(CHENILLE_SETTINGS_ACTION_ID, "打开 Chenille 设置", Codicon.gear, 1);
-	registerMenuCommand(CHENILLE_SETTINGS_MODEL_ACTION_ID, "模型配置", Codicon.server, 2);
-	registerMenuCommand(CHENILLE_SETTINGS_MCP_ACTION_ID, "MCP 服务器", Codicon.plug, 3);
-	registerMenuCommand(CHENILLE_SETTINGS_RULES_ACTION_ID, "规则管理", Codicon.law, 4);
-	registerMenuCommand(CHENILLE_SETTINGS_SKILLS_ACTION_ID, "技能管理", Codicon.lightbulb, 5);
+	registerMenuCommand(CHENILLE_SETTINGS_ACTION_ID, localize('chenille.menu.settings', "打开 Chenille 设置"), Codicon.gear, 1);
+	registerMenuCommand(CHENILLE_SETTINGS_MODEL_ACTION_ID, localize('chenille.menu.models', "模型配置"), Codicon.server, 2);
+	registerMenuCommand(CHENILLE_SETTINGS_MCP_ACTION_ID, localize('chenille.menu.mcp', "MCP 服务器"), Codicon.plug, 3);
+	registerMenuCommand(CHENILLE_SETTINGS_RULES_ACTION_ID, localize('chenille.menu.rules', "规则管理"), Codicon.law, 4);
+	registerMenuCommand(CHENILLE_SETTINGS_SKILLS_ACTION_ID, localize('chenille.menu.skills', "技能管理"), Codicon.lightbulb, 5);
 }
 
 function registerMenuCommand(id: string, title: string, icon: ThemeIcon, order: number): void {

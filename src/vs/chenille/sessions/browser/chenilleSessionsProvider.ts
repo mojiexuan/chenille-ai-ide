@@ -23,7 +23,7 @@ import { getRegisteredLanguageModels, resolveModelIdentifierFromLanguageModels }
 import { IConfigurationService } from '../../../platform/configuration/common/configuration.js';
 import { ILogService } from '../../../platform/log/common/log.js';
 import { IStorageService, StorageScope, StorageTarget } from '../../../platform/storage/common/storage.js';
-import { getSessionApplication } from '../../../sessions/common/sessionApplication.js';
+import { getSessionApplication } from '../../../workbench/services/sessions/common/sessionApplication.js';
 import {
 	ChatInteractivity,
 	ChatModelSource,
@@ -43,7 +43,7 @@ import {
 	SessionTypeAuthRequirement,
 	getUntitledSessionTitle,
 	toSessionId,
-} from '../../../sessions/services/sessions/common/session.js';
+} from '../../../workbench/services/sessions/common/session.js';
 import {
 	IChatMovedEvent,
 	IDeleteChatOptions,
@@ -59,7 +59,7 @@ import {
 	ISessionsProvider,
 	ISessionsProviderCreateSessionOptions,
 	SessionMoveRefusedError,
-} from '../../../sessions/services/sessions/common/sessionsProvider.js';
+} from '../../../workbench/contrib/sessions/common/sessionsProvider.js';
 import { CHENILLE_AGENT_ID, CHENILLE_MODEL_VENDOR } from '../../common/modelIdentifier.js';
 import { ChenilleAutomationStore } from '../../browser/automations/chenilleAutomations.js';
 
@@ -256,6 +256,10 @@ export class ChenilleSessionsProvider extends Disposable implements ISessionsPro
 		return Array.from(this._sessions.values());
 	}
 
+	getSession(resource: URI): ISession | undefined {
+		return this._sessions.get(toSessionId(this.id, resource));
+	}
+
 	getSessionTypes(workspaceUri: URI): ISessionType[] {
 		return this.resolveWorkspace(workspaceUri) ? [ChenilleSessionType] : [];
 	}
@@ -349,6 +353,7 @@ export class ChenilleSessionsProvider extends Disposable implements ISessionsPro
 			agentIdSilent: CHENILLE_AGENT_ID,
 			attachedContext: options.attachedContext,
 			hideFromTranscript: options.hideFromTranscript,
+			queue: options.queue,
 			onDidCreateResponse: options.onDidCreateResponse,
 		};
 
@@ -472,15 +477,15 @@ export class ChenilleSessionsProvider extends Disposable implements ISessionsPro
 		throw new Error(`Chenille 会话 '${sessionId}' 不支持侧边聊天`);
 	}
 
-	getNestedChatWorkspaceSupport(_sessionId: string, _reader: IReader | undefined): INestedChatWorkspaceSupport | undefined {
+	getNestedChatWorkspaceSupport(_sessionId: string, _chat: URI, _reader: IReader | undefined): INestedChatWorkspaceSupport | undefined {
 		return undefined;
 	}
 
-	async resolveNestedChatFolder(_sessionId: string, _folder: URI, _token: CancellationToken): Promise<INestedChatFolderInfo> {
+	async resolveNestedChatFolder(_sessionId: string, _chat: URI, _folder: URI, _token: CancellationToken): Promise<INestedChatFolderInfo> {
 		return { supportsWorktree: false, defaultBranch: undefined };
 	}
 
-	async getNestedChatBranches(_sessionId: string, _folder: URI, _query: string, _token: CancellationToken): Promise<readonly string[]> {
+	async getNestedChatBranches(_sessionId: string, _chat: URI, _folder: URI, _query: string, _token: CancellationToken): Promise<readonly string[]> {
 		return [];
 	}
 

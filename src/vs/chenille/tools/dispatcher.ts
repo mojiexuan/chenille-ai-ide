@@ -5,6 +5,7 @@
 
 import { CancellationToken } from '../../base/common/cancellation.js';
 import { Disposable, IDisposable } from '../../base/common/lifecycle.js';
+import { hasKey } from '../../base/common/types.js';
 import { createDecorator, IInstantiationService } from '../../platform/instantiation/common/instantiation.js';
 import { IFileService } from '../../platform/files/common/files.js';
 import { IWorkspaceContextService } from '../../platform/workspace/common/workspace.js';
@@ -23,9 +24,9 @@ import { LocalChatSessionUri } from '../../workbench/contrib/chat/common/model/c
 import { IChatResponseModel } from '../../workbench/contrib/chat/common/model/chatModel.js';
 import { CHENILLE_AGENT_ID } from '../common/modelIdentifier.js';
 import { IGitWorktreeService } from '../common/gitWorktree.js';
-import type { ISession } from '../../sessions/services/sessions/common/session.js';
-import { ISessionsManagementService } from '../../sessions/services/sessions/common/sessionsManagement.js';
-import { ISessionsProvidersService } from '../../sessions/services/sessions/browser/sessionsProvidersService.js';
+import type { ISession } from '../../workbench/services/sessions/common/session.js';
+import { ISessionsManagementService } from '../../workbench/contrib/sessions/common/sessionsManagement.js';
+import { ISessionsProvidersService } from '../../workbench/contrib/sessions/browser/sessionsProvidersService.js';
 import { CHENILLE_PROVIDER_ID, CHENILLE_SESSION_TYPE_ID } from '../sessions/browser/chenilleSessionsProvider.js';
 
 // 导入文件工具
@@ -1465,7 +1466,7 @@ export class ChenilleToolDispatcher extends Disposable implements IChenilleToolD
 		}
 
 		const parsed = this.parseOrchestrationSteps(params.steps);
-		if ('error' in parsed) {
+		if (hasKey(parsed, { error: true })) {
 			return { success: false, content: '', error: parsed.error };
 		}
 		const steps = parsed.steps;

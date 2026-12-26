@@ -35,6 +35,8 @@
 
 ## 版本追踪
 
+当前开发基线为 [Code - OSS 1.151.1](https://github.com/microsoft/vscode/tree/1.151.1)。下表记录已发布版本。
+
 | Chenille AI IDE | Code -OSS 版本                                               | 日期                      |
 | --------------- | ------------------------------------------------------------ | ------------------------- |
 | v0.1.3          | [v1.144.0](https://github.com/microsoft/vscode/tree/1.144.0) | 2026 年 11 月 22 日       |
@@ -50,102 +52,28 @@
 
 ### 环境
 
-> Python = 3.13
+在 Git 仓库根目录开发，Node.js 版本见 [.nvmrc](.nvmrc)，pnpm 和 Electron 版本分别见 [package.json](package.json) 中的 `packageManager` 和 `nativeBuild.target`。当前使用 Node.js 24.22.3、pnpm 12.26.0、Electron 43.8.13。
 
-> Node = 22.20.0
+Windows 需要 Python、Visual Studio 2022 或更高版本、C++ 桌面开发组件、Windows SDK 及匹配的 MSVC Spectre 缓解库。若 Visual Studio 安装在非默认路径，可设置 `$env:vs2022_install` 指向实际安装目录。
 
-> C++ >= 17
->
-> 安装组件
-> -> MSVC v143 - VS 2022 C++ x64/x86 Spectre-mitigated libs
-> -> '使用 C++的桌面开发'
->
-> 注意若控制台`cl`命令报错，则需要将`E:\你的 Visual Studio 安装目录\VC\Tools\MSVC\14.44.35207\bin\Hostx64\x64`添加进`PATH`环境变量中
->
-> 可临时设置安装目录 `$env:vs2022_install="E:\Microsoft Visual Studio\2022\Community"`，注意替换成你真实的安装目录
+### 安装与启动
 
-> git
+在第一个 PowerShell 终端执行以下命令。若使用 Corepack，可先运行 `corepack enable pnpm`，让它读取仓库固定的版本。
 
-### 依赖
-
-#### 安装 `electron`
-
-直接去下载包
-
-[electron-v39.2.3-win32-x64.zip](https://github.com/electron/electron/releases)
-
-下载后将压缩包放进
-
-`C:\Users\<你>\AppData\Local\electron\Cache\
-`
-
-#### 设置临时环境变量
-
-```bash
-$Env:ELECTRON_SKIP_BINARY_DOWNLOAD="1"
+```powershell
+node --version
+pnpm --version
+pnpm install --frozen-lockfile
+pnpm run watch
 ```
 
-```bash
-$Env:ELECTRON_CACHE="$Env:LOCALAPPDATA\electron"
-```
+首次编译完成后，在另一个终端启动开发版，启动脚本会准备匹配的 Electron。
 
-### 仓库
-
-需要先初始化`git`仓库， Chenille 的 postinstall 脚本需要在 Git 仓库中运行。
-
-```bash
-git init
-git add .
-git commit -m "Initial commit"
-```
-
-#### 安装依赖
-
-正式安装依赖，需要 **梯子**
-
-```bash
-npm install
-```
-
-#### 关于镜像源
-
-##### 查看镜像源
-
-```bash
-npm get registry
-```
-
-##### 设置镜像源
-
-```bash
-npm config set registry https://registry.npmmirror.com/
-```
-
-### 启动
-
-> 需要启动两个终端
-
-#### 终端-1
-
-持续监听文件变化并自动重新编译
-
-```bash
-npm run watch
-```
-
-出现 `Finished compilation with 0 errors after xx ms` 则编译成功。
-
-#### 终端-2
-
-启动开发版本
-
-> 注意：可能仍然需要设置刚才的临时变量，若下载仍然失败，你可直接将 `electron` 的压缩包解压到 `.build` 目录下，目录名为 `electron`
->
-> ！！注意：若自行解压，需要将 `electron.exe` 重命名为 `Chenille.exe`
-
-```bash
+```powershell
 .\scripts\code.bat
 ```
+
+如需升级 VS Code 基线、核对 Chenille 挂钩或排查依赖迁移，请阅读 [上游升级指南](UPGRADING.md)。
 
 ## 调试
 
@@ -158,7 +86,7 @@ npm run watch
 ### 安装依赖
 
 ```bash
-npm install
+pnpm install --frozen-lockfile
 ```
 
 ### 构建命令
@@ -174,33 +102,24 @@ $env:WindowsSdkDir = "E:\Windows Kits\10\"
 $env:WindowsSDKVersion = "10.0.22621.0\"
 ```
 
-#### 应用补丁
-
 ```bash
-npx patch-package
-```
-
-> 提示：若打包时仍从默认目录查找 SDK，你可将 `node_modules\@vscode\gulp-electron\src\win32.js`中的 `let windowsSDKDir= "C:\\Program Files (x86)\\Windows Kits\\10\\bin\\";
-`修改为真实的值
-
-```bash
-npm run gulp vscode-win32-x64-min      # x64 架构
-npm run gulp vscode-win32-arm64-min    # ARM64 架构
+pnpm run gulp vscode-win32-x64-min      # x64 架构
+pnpm run gulp vscode-win32-arm64-min    # ARM64 架构
 ```
 
 **macOS:**
 
 ```bash
-npm run gulp vscode-darwin-x64-min     # Intel Mac
-npm run gulp vscode-darwin-arm64-min   # Apple Silicon
+pnpm run gulp vscode-darwin-x64-min     # Intel Mac
+pnpm run gulp vscode-darwin-arm64-min   # Apple Silicon
 ```
 
 **Linux:**
 
 ```bash
-npm run gulp vscode-linux-x64-min      # x64
-npm run gulp vscode-linux-arm64-min    # ARM64
-npm run gulp vscode-linux-armhf-min    # ARM 32位
+pnpm run gulp vscode-linux-x64-min      # x64
+pnpm run gulp vscode-linux-arm64-min    # ARM64
+pnpm run gulp vscode-linux-armhf-min    # ARM 32位
 ```
 
 ### 输出位置
@@ -215,7 +134,7 @@ npm run gulp vscode-linux-armhf-min    # ARM 32位
 不带 `-min` 后缀的版本不进行代码压缩混淆，适合开发调试：
 
 ```bash
-npm run gulp vscode-win32-x64    # Windows 开发版
+pnpm run gulp vscode-win32-x64    # Windows 开发版
 ```
 
 ### 生成安装包
@@ -224,11 +143,11 @@ npm run gulp vscode-win32-x64    # Windows 开发版
 
 ```bash
 # 1. 先生成 inno_updater（自动更新组件）
-npm run gulp vscode-win32-x64-inno-updater
+pnpm run gulp vscode-win32-x64-inno-updater
 
 # 2. 生成安装包
-npm run gulp vscode-win32-x64-user-setup    # 用户版（安装到用户目录，无需管理员权限）
-npm run gulp vscode-win32-x64-system-setup  # 系统版（安装到 Program Files，需管理员权限）
+pnpm run gulp vscode-win32-x64-user-setup    # 用户版（安装到用户目录，无需管理员权限）
+pnpm run gulp vscode-win32-x64-system-setup  # 系统版（安装到 Program Files，需管理员权限）
 ```
 
 输出位置：`.build/win32-x64/user-setup/` 或 `system-setup/`
@@ -240,8 +159,8 @@ npm run gulp vscode-win32-x64-system-setup  # 系统版（安装到 Program File
 macOS 构建完成后直接生成 `.app` 应用包，无需额外打包步骤：
 
 ```bash
-npm run gulp vscode-darwin-arm64-min    # Apple Silicon
-npm run gulp vscode-darwin-x64-min      # Intel Mac
+pnpm run gulp vscode-darwin-arm64-min    # Apple Silicon
+pnpm run gulp vscode-darwin-x64-min      # Intel Mac
 ```
 
 输出位置：`../VSCode-darwin-arm64/Chenille AI IDE.app` 或 `../VSCode-darwin-x64/`
@@ -254,12 +173,12 @@ npm run gulp vscode-darwin-x64-min      # Intel Mac
 
 ```bash
 # Debian/Ubuntu (.deb)
-npm run gulp vscode-linux-x64-build-deb
-npm run gulp vscode-linux-arm64-build-deb
+pnpm run gulp vscode-linux-x64-build-deb
+pnpm run gulp vscode-linux-arm64-build-deb
 
 # Red Hat/Fedora (.rpm)
-npm run gulp vscode-linux-x64-build-rpm
-npm run gulp vscode-linux-arm64-build-rpm
+pnpm run gulp vscode-linux-x64-build-rpm
+pnpm run gulp vscode-linux-arm64-build-rpm
 ```
 
 输出位置：`.build/linux-deb-*/` 或 `.build/linux-rpm-*/`

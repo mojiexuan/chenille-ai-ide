@@ -60,7 +60,7 @@ suite('ToolSetsContribution', () => {
 		});
 	});
 
-	test('ClientToolSetsContribution exposes Automations only in the Sessions window', () => {
+	test('ClientToolSetsContribution exposes Automations in both windows', () => {
 		const makeTool = (name: string): IToolData => ({
 			id: name,
 			modelDescription: name,
@@ -85,10 +85,10 @@ suite('ToolSetsContribution', () => {
 
 		assert.deepStrictEqual({
 			sessionsMembers: Array.from(sessionsToolsService.getToolSet('vscode-automations')?.getTools() ?? [], tool => tool.toolReferenceName),
-			coreHasSet: !!coreToolsService.getToolSet('vscode-automations'),
+			coreMembers: Array.from(coreToolsService.getToolSet('vscode-automations')?.getTools() ?? [], tool => tool.toolReferenceName),
 		}, {
 			sessionsMembers: ['listAutomations', 'configureAutomation', 'runAutomation', 'deleteAutomation'],
-			coreHasSet: false,
+			coreMembers: ['listAutomations', 'configureAutomation', 'runAutomation', 'deleteAutomation'],
 		});
 	});
 
@@ -117,7 +117,7 @@ suite('ToolSetsContribution', () => {
 	test('ClientToolSetsContribution exposes Appearance tools only in the Sessions window', () => {
 		const createContribution = (isSessionsWindow: boolean) => {
 			const toolsService = createToolsService();
-			for (const name of ['getThemeColors', 'setChatBackground']) {
+			for (const name of ['getThemeColors', 'setChatBackground', 'screenshotWindow']) {
 				store.add(toolsService.registerToolData({ id: name, modelDescription: name, displayName: name, toolReferenceName: name, source: ToolDataSource.Internal }));
 			}
 			const workspaceService = new class extends mock<IAICustomizationWorkspaceService>() {
@@ -131,7 +131,7 @@ suite('ToolSetsContribution', () => {
 			sessionsMembers: Array.from(createContribution(true).getToolSet('vscode-appearance')?.getTools() ?? [], tool => tool.toolReferenceName),
 			coreHasSet: !!createContribution(false).getToolSet('vscode-appearance'),
 		}, {
-			sessionsMembers: ['getThemeColors', 'setChatBackground'],
+			sessionsMembers: ['getThemeColors', 'setChatBackground', 'screenshotWindow'],
 			coreHasSet: false,
 		});
 	});

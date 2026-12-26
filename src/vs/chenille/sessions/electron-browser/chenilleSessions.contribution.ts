@@ -16,10 +16,10 @@ import { IConfigurationRegistry, Extensions as ConfigurationExtensions } from '.
 import { Registry } from '../../../platform/registry/common/platform.js';
 import { IWorkbenchContribution, registerWorkbenchContribution2, WorkbenchPhase } from '../../../workbench/common/contributions.js';
 import { MenuRegistry } from '../../../platform/actions/common/actions.js';
-import { Menus } from '../../../sessions/browser/menus.js';
+import { AgentsWindowMenus } from '../../../sessions/browser/agentsWindowMenus.js';
 import { ChatAgentLocation } from '../../../workbench/contrib/chat/common/constants.js';
 import { IChatSession, IChatSessionContentProvider, IChatSessionsService } from '../../../workbench/contrib/chat/common/chatSessionsService.js';
-import { ISessionsProvidersService } from '../../../sessions/services/sessions/browser/sessionsProvidersService.js';
+import { ISessionsProvidersService } from '../../../workbench/contrib/sessions/browser/sessionsProvidersService.js';
 import { ISkillService } from '../../common/skills.js';
 import { IMemoryService } from '../../common/memory.js';
 import { ChenilleMemoryService } from '../../browser/memory/memoryService.js';
@@ -50,7 +50,7 @@ Registry.as<IConfigurationRegistry>(ConfigurationExtensions.Configuration).regis
 
 // Agents 窗口标题栏提供 Chenille 设置入口
 registerChenilleSettingsAction();
-MenuRegistry.appendMenuItem(Menus.TitleBarRightLayout, {
+MenuRegistry.appendMenuItem(AgentsWindowMenus.TitleBarRightLayout, {
 	command: {
 		id: CHENILLE_SETTINGS_ACTION_ID,
 		title: localize('chenille.openSettings', "Chenille 设置"),

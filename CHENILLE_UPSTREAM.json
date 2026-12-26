@@ -1,9 +1,11 @@
 {
 	"upstream": {
 		"name": "Visual Studio Code",
-		"version": "1.144.0",
-		"commit": "b3fceafbb67da0ff86ce6417d371474d08e5a538",
-		"tag": "vendor-1.144.0"
+		"version": "1.151.1",
+		"sourceCommit": "5333c1dd678257d8b3d71cbd683e0923ad2d3d0d",
+		"tree": "65972f23f64f43f0ae46115e326491030ebcf334",
+		"commit": "17a09c1840d5756200d3065d215a9010c089b98e",
+		"tag": "vendor-1.151.1"
 	},
 	"isolation": {
 		"owned": [
@@ -11,19 +13,19 @@
 		],
 		"allowedUpstreamChanges": {
 			"README.md": { "reason": "Chenille 项目介绍与版本追踪表", "maxChangedLines": 400 },
-				"CONTRIBUTING.md": { "reason": "Chenille 贡献指南", "maxChangedLines": 200 },
-				"SECURITY.md": "Chenille 安全说明",
-				"docs/favicon.ico": "Chenille 官网图标",
-				"docs/index.html": { "reason": "Chenille 官网页面", "maxChangedLines": 800 },
-				"docs/script.js": { "reason": "Chenille 官网脚本", "maxChangedLines": 800 },
-				"docs/style.css": { "reason": "Chenille 官网样式", "maxChangedLines": 800 },
-				"build/next/resources.ts": "复制 Chenille 静态资源",
+			"CONTRIBUTING.md": { "reason": "Chenille 贡献指南", "maxChangedLines": 200 },
+			"SECURITY.md": { "reason": "Chenille 安全说明", "maxChangedLines": 50 },
+			"docs/favicon.ico": "Chenille 官网图标",
+			"docs/index.html": { "reason": "Chenille 官网页面", "maxChangedLines": 800 },
+			"docs/script.js": { "reason": "Chenille 官网脚本", "maxChangedLines": 800 },
+			"docs/style.css": { "reason": "Chenille 官网样式", "maxChangedLines": 800 },
+			"build/next/resources.ts": "复制 Chenille 静态资源",
 			"build/win32/code.iss": "安装向导使用 Chenille 品牌图片",
-			"build/.moduleignore": "本地打包内置 Copilot 扩展时保留 SDK 脚本",
-			"eslint.config.js": "Chenille 导入规则、版权头与分层例外",
+			"eslint.config.js": { "reason": "Chenille 导入规则、版权头与分层例外", "maxChangedLines": 80 },
 			"package.json": "Chenille 产品元数据与 AI SDK 依赖",
-			"package-lock.json": { "reason": "npm 依赖锁定文件，随 package.json 自动生成", "maxChangedLines": 2000 },
-			"product.json": { "reason": "Chenille 品牌与产品配置", "maxChangedLines": 200 },
+			"pnpm-lock.yaml": { "reason": "Chenille 模型 SDK 的生产依赖锁定", "maxChangedLines": 150, "requiredMarkers": ["'@google/genai':", "openai:", "'@anthropic-ai/sdk':"] },
+			"pnpm-workspace.yaml": { "reason": "明确禁止运行 Google SDK 空安装脚本，保留上游严格构建规则", "maxChangedLines": 2, "requiredMarkers": ["Chenille", "'@google/genai@1.52.0': false"] },
+			"product.json": { "reason": "Chenille 品牌与产品配置", "maxChangedLines": 120 },
 			"resources/darwin/code.icns": "Chenille 应用图标（macOS）",
 			"resources/linux/code.png": "Chenille 应用图标（Linux）",
 			"resources/win32/code.ico": "Chenille 应用图标（Windows）",
@@ -31,7 +33,7 @@
 			"resources/win32/code_150x150.png": "Chenille 开始菜单磁贴图标",
 			"resources/win32/code_70x70.png": "Chenille 开始菜单磁贴图标",
 			"scripts/code.bat": "开发版启动时禁用未构建的内置 Copilot Chat 扩展",
-			"src/mainImpl.ts": { "reason": "首次启动写入内置中文语言包配置，默认简体中文", "maxChangedLines": 160 },
+			"src/mainImpl.ts": { "reason": "首次启动写入内置中文语言包配置，默认简体中文", "maxChangedLines": 10 },
 			"src/vs/code/electron-main/app.ts": "注册 Chenille 主进程服务与 IPC 通道",
 			"src/vs/workbench/contrib/chat/browser/widget/input/modelPicker/modelPickerWidget.ts": "未配置模型时展示 Chenille 配置入口而非 GitHub 登录",
 			"src/vs/workbench/contrib/chat/browser/widget/input/editor/chatPasteProviders.ts": "未启用 Copilot Chat 扩展时也允许在聊天输入框粘贴图片（Chenille 核心 Agent 直接消费图片附件）",
@@ -56,6 +58,6 @@
 			"extensions/chenille-theme/**",
 			"resources/chenille/**"
 		],
-		"maxChangedLinesPerUpstreamFile": 80
+		"maxChangedLinesPerUpstreamFile": 30
 	}
 }
