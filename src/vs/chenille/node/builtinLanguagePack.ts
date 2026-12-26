@@ -7,6 +7,8 @@ import { createHash } from 'crypto';
 import * as fs from 'fs';
 import * as path from '../../base/common/path.js';
 
+const builtinChinesePack = 'chenille-language-pack-zh-hans';
+
 interface IBuiltinLanguagePack {
 	hash: string;
 	label: string;
@@ -16,7 +18,7 @@ interface IBuiltinLanguagePack {
 
 /**
  * Chenille: `languagepacks.json` 只记录用户安装的语言包，内置中文语言包不会被写入。
- * 首次启动时扫描内置扩展补齐该文件，返回是否可默认使用简体中文。
+ * 首次启动时补齐该文件，后续仅刷新 Chenille 自带的中文包，保留用户安装的语言包。
  */
 export function ensureBuiltinLanguagePackConfig(userDataPath: string, extensionsPath: string): boolean {
 	const configFile = path.join(userDataPath, 'languagepacks.json');
@@ -31,14 +33,20 @@ export function ensureBuiltinLanguagePackConfig(userDataPath: string, extensions
 		} catch {
 			return false;
 		}
-		if (Object.hasOwn(existing, 'zh-cn')) {
+	}
+
+	const previous = existing['zh-cn'];
+	if (Object.hasOwn(existing, 'zh-cn')) {
+		const extensions = previous?.extensions;
+		if (!Array.isArray(extensions) || extensions.length !== 1 || extensions[0]?.extensionIdentifier?.id !== `chenille.${builtinChinesePack}`) {
 			return true;
 		}
+		delete existing['zh-cn'];
 	}
 
 	let entries: string[];
 	try {
-		entries = fs.readdirSync(extensionsPath);
+		entries = previous ? [builtinChinesePack] : fs.readdirSync(extensionsPath);
 	} catch {
 		return false;
 	}
@@ -76,7 +84,7 @@ export function ensureBuiltinLanguagePackConfig(userDataPath: string, extensions
 		}
 	}
 
-	if (!Object.keys(packs).length) {
+	if (!Object.keys(packs).length || (previous && !packs['zh-cn']?.translations.vscode)) {
 		return false;
 	}
 
@@ -85,7 +93,15 @@ export function ensureBuiltinLanguagePackConfig(userDataPath: string, extensions
 		for (const extension of pack.extensions) {
 			hash.update(extension.extensionIdentifier.id).update(extension.version);
 		}
+		// tcf.json 按语言包哈希缓存绝对路径，移动同一版本的安装目录也要刷新。
+		if (pack.translations.vscode) {
+			hash.update(pack.translations.vscode);
+		}
 		pack.hash = hash.digest('hex');
+	}
+
+	if (previous && JSON.stringify(previous) === JSON.stringify(packs['zh-cn'])) {
+		return true;
 	}
 
 	try {

@@ -84,4 +84,15 @@ git switch main
 git merge --ff-only "upgrade/$version"
 ```
 
+### 中文语言包与发布验证
+
+将内置简体中文包的版本和 `engines.vscode` 与基线同步。比较新旧桌面构建的 `nls.metadata.json`，按模块和键核对新增项及原文发生变化的项。同步检查内置扩展的 `package.nls.json` 和 `l10n` 资源。译文仅维护在 `extensions/chenille-language-pack-zh-hans/`，启动时的语言包注册和升级逻辑放在 `src/vs/chenille/`。
+
+在带 `--nls` 的桌面构建生成 `out-build/nls.metadata.json` 后运行以下检查。第二条命令直接验证 Windows x64 成品，其他平台传入对应的 `resources/app` 目录。检查覆盖语言包版本、扩展翻译文件、桌面消息键、占位符、图标、设置引用和命令链接。仍需人工核对原文含义变化。
+
+```powershell
+node scripts/chenille/check-language-pack.mjs
+node scripts/chenille/check-language-pack.mjs ../VSCode-win32-x64/resources/app
+```
+
 保留升级分支和备份供回退。发布时同步推送主分支及对应的 vendor 标签。不要压缩合并或变基丢掉纯上游父提交，否则后续升级和 CI 无法通过清单找到基线。

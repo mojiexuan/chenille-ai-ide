@@ -1,4 +1,11 @@
 # Change Log
+
+## Chenille 1.151.1
+
+* 同步 Code - OSS 1.151.1 桌面界面和内置扩展，补充聊天、智能体会话、自动化和 PDF 预览等简体中文译文。
+
+## Upstream
+
 All notable changes to the "vscode-language-pack-zh-hans" language pack will be documented in this file.
 
 ## [Released]

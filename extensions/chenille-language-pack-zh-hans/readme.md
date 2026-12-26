@@ -1,6 +1,6 @@
-#  适用于 VS Code 的中文（简体）语言包
+# Chenille 内置简体中文语言包
 
-此中文（简体）语言包为 VS Code 提供本地化界面。
+此包随 Chenille 一起发布，版本号与内置的 Code - OSS 基线一致。1.151.1 沿用已有翻译，参考 [Microsoft vscode-loc 简体中文资源](https://github.com/microsoft/vscode-loc/tree/08d3d9bcc308ad3acbc578ddbf13a5e0e25567ce/i18n/vscode-language-pack-zh-hans)，并为桌面构建和内置扩展补充译文。
 
 ## 使用方法
 

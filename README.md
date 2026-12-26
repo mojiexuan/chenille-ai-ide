@@ -39,6 +39,7 @@
 
 | Chenille AI IDE | Code -OSS 版本                                               | 日期                      |
 | --------------- | ------------------------------------------------------------ | ------------------------- |
+| v0.1.4          | [v1.151.1](https://github.com/microsoft/vscode/tree/1.151.1) | 2026 年 12 月 26 日       |
 | v0.1.3          | [v1.144.0](https://github.com/microsoft/vscode/tree/1.144.0) | 2026 年 11 月 22 日       |
 | v0.1.2          | [v1.144.0](https://github.com/microsoft/vscode/tree/1.144.0) | 2026 年 11 月 8 日        |
 | v0.1.1          | [v1.144.0](https://github.com/microsoft/vscode/tree/1.144.0) | 2026 年 11 月 4 日        |

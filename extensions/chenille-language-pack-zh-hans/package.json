@@ -1,8 +1,8 @@
 {
 	"name": "chenille-language-pack-zh-hans",
 	"displayName": "中文（简体）",
-	"description": "Chenille 简体中文语言包（基于官方 1.131 翻译并补齐 1.144 界面字符串）",
-	"version": "1.144.0",
+	"description": "适用于 Chenille AI IDE（Code - OSS 1.151.1）的简体中文语言包",
+	"version": "1.151.1",
 	"publisher": "chenille",
 	"repository": {
 		"type": "git",
@@ -10,7 +10,7 @@
 	},
 	"license": "SEE MIT LICENSE IN LICENSE.md",
 	"engines": {
-		"vscode": "^1.144.0"
+		"vscode": "^1.151.1"
 	},
 	"icon": "languagepack.png",
 	"categories": [
@@ -247,6 +247,10 @@
 					{
 						"id": "vscode.objective-c",
 						"path": "./translations/extensions/vscode.objective-c.i18n.json"
+					},
+					{
+						"id": "vscode.pdf-preview",
+						"path": "./translations/extensions/vscode.pdf-preview.i18n.json"
 					},
 					{
 						"id": "vscode.perl",
