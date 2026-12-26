@@ -30,6 +30,8 @@ export interface IRecordedCustomizationMarketplaceResource {
 	readonly state: RecordedCustomizationMarketplaceInstallState;
 	/** Provider-owned durable installation identity, when available. */
 	readonly installationId?: string;
+	/** Set when the provider knows of no catalog entry for the installation, such as a server the user configured by hand. */
+	readonly uncatalogued?: boolean;
 }
 
 export interface ICustomizationMarketplaceInstallProvider {
@@ -116,6 +118,8 @@ export interface ICustomizationMarketplaceInstallService {
 	readonly onDidChange: Event<void>;
 	/** Applicable marketplace installations indexed by catalog identity and exact installed target. */
 	readonly installations: IObservable<ICustomizationMarketplaceInstallationSnapshot>;
+	/** Returns the unambiguous recorded installation associated with a catalog resource. */
+	findInstallation(resource: ICustomizationMarketplaceResource): IRecordedCustomizationMarketplaceResource | undefined;
 	getInstallState(resource: ICustomizationMarketplaceResource): CustomizationMarketplaceInstallState;
 	/** Uses the owning install flow; cancellation rejects with a CancellationError. */
 	install(resource: ICustomizationMarketplaceResource, origin?: CustomizationMarketplaceInstallOrigin): Promise<void>;
@@ -125,4 +129,6 @@ export interface ICustomizationMarketplaceInstallService {
 	cancelConnectorOperation(resource: ICustomizationMarketplaceResource): void;
 	/** Removes a previously installed marketplace resource through its owning service. */
 	uninstall(resource: ICustomizationMarketplaceResource): Promise<void>;
+	/** Removes an exact installation in the bound harness, without falling back to workbench ownership. */
+	uninstallProviderInstallation(session: URI, installationId: string): Promise<void>;
 }
