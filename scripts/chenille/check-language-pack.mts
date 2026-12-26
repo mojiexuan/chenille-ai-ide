@@ -11,32 +11,52 @@ import { join, resolve } from 'node:path';
 const repo = resolve(import.meta.dirname, '../..');
 const app = process.argv[2] ? resolve(process.argv[2]) : repo;
 const pack = join(app, 'extensions', 'chenille-language-pack-zh-hans');
-const read = (...paths) => JSON.parse(readFileSync(join(...paths), 'utf8'));
-const { version } = read(repo, 'CHENILLE_UPSTREAM.json').upstream;
-const manifest = read(pack, 'package.json');
-assert.equal(read(app, 'package.json').version, version, 'Unexpected Code - OSS version');
+type Messages = Record<string, string>;
+interface ILocalization {
+	languageId: string;
+	translations: { id: string; path: string }[];
+}
+interface ILanguagePack {
+	version: string;
+	engines: { vscode: string };
+	contributes: { localizations: ILocalization[] };
+}
+interface INlsMetadata {
+	keys: Record<string, (string | { key: string })[]>;
+	messages: Record<string, string[]>;
+}
+
+function read<T>(...paths: string[]): T {
+	return JSON.parse(readFileSync(join(...paths), 'utf8'));
+}
+
+const { version } = read<{ upstream: { version: string } }>(repo, 'CHENILLE_UPSTREAM.json').upstream;
+const manifest = read<ILanguagePack>(pack, 'package.json');
+assert.equal(read<{ version: string }>(app, 'package.json').version, version, 'Unexpected Code - OSS version');
 assert.equal(manifest.version, version, 'Stale Chenille language pack');
 assert.equal(manifest.engines.vscode, '^' + version);
 
 const locale = manifest.contributes.localizations.find(entry => entry.languageId === 'zh-cn');
-const translations = new Map();
+assert(locale, 'Missing zh-cn localization');
+const translations = new Map<string, Record<string, Messages>>();
 for (const { id, path } of locale.translations) {
 	assert(!translations.has(id), 'Duplicate localization for ' + id);
-	const { contents } = read(pack, path);
+	const { contents } = read<{ contents: Record<string, Messages> }>(pack, path);
 	assert(contents && Object.keys(contents).length, 'Empty localization for ' + id);
 	translations.set(id, contents);
 }
 
 const core = translations.get('vscode');
-const { keys, messages } = read(app, process.argv[2] ? 'out' : 'out-build', 'nls.metadata.json');
-const errors = [];
+assert(core, 'Missing desktop translations');
+const { keys, messages } = read<INlsMetadata>(app, process.argv[2] ? 'out' : 'out-build', 'nls.metadata.json');
+const errors: string[] = [];
 let count = 0;
 // Ignore translated Markdown link titles, but require the original destinations.
-function tokens(text) {
+function tokens(text: string): string {
 	return (text.match(/\{\d+\}|\$\([\w~-]+\)|#[\w.]+#|\]\(command:[^\s)]+/g) ?? []).sort().join(' ');
 }
 
-function checkMessage(id, key, source, value) {
+function checkMessage(id: string, key: string, source: string, value: string | undefined): void {
 	if (typeof value !== 'string' || (source && !value)) {
 		errors.push(`Missing ${id}#${key}`);
 	} else if (tokens(source) !== tokens(value)) {
@@ -62,10 +82,11 @@ if (process.argv[2]) {
 		if (!existsSync(join(dir, 'package.nls.json'))) {
 			continue;
 		}
-		const { publisher, name } = read(dir, 'package.json');
+		const { publisher, name } = read<{ publisher: string; name: string }>(dir, 'package.json');
 		const id = `${publisher}.${name}`;
 		const localized = translations.get(id)?.package;
-		for (const [key, entry] of Object.entries(read(dir, 'package.nls.json'))) {
+		const entries = read<Record<string, string | { message: string }>>(dir, 'package.nls.json');
+		for (const [key, entry] of Object.entries(entries)) {
 			const source = typeof entry === 'string' ? entry : entry.message;
 			checkMessage(id, key, source, localized?.[key]);
 			manifestCount++;

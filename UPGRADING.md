@@ -91,8 +91,8 @@ git merge --ff-only "upgrade/$version"
 在带 `--nls` 的桌面构建生成 `out-build/nls.metadata.json` 后运行以下检查。第二条命令直接验证 Windows x64 成品，其他平台传入对应的 `resources/app` 目录。检查覆盖语言包版本、扩展翻译文件、桌面消息键、占位符、图标、设置引用和命令链接。仍需人工核对原文含义变化。
 
 ```powershell
-node scripts/chenille/check-language-pack.mjs
-node scripts/chenille/check-language-pack.mjs ../VSCode-win32-x64/resources/app
+node scripts/chenille/check-language-pack.mts
+node scripts/chenille/check-language-pack.mts ../VSCode-win32-x64/resources/app
 ```
 
 保留升级分支和备份供回退。发布时同步推送主分支及对应的 vendor 标签。不要压缩合并或变基丢掉纯上游父提交，否则后续升级和 CI 无法通过清单找到基线。
