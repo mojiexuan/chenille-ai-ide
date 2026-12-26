@@ -41,10 +41,24 @@ function toGoogleParts(msg: AiModelMessage): Part[] {
 	return [{ text: msg.content }];
 }
 
+/** Google 的工具响应必须是对象，文件和终端工具也可能直接返回文本。 */
+function toGoogleToolResponse(content: string): Record<string, unknown> {
+	try {
+		const result: unknown = JSON.parse(content || '{}');
+		if (result !== null && typeof result === 'object' && !Array.isArray(result)) {
+			return result as Record<string, unknown>;
+		}
+		return { output: result };
+	} catch {
+		return { output: content };
+	}
+}
+
 /**
  * 将统一消息格式转换为 Google 格式
  */
-function toGoogleContents(messages: AiModelMessage[]): Content[] {
+export function toGoogleContents(messages: AiModelMessage[]): Content[] {
+	const toolNames = new Map<string, string>();
 	return messages
 		.filter(msg => msg.role !== 'system')
 		.map(msg => {
@@ -54,8 +68,8 @@ function toGoogleContents(messages: AiModelMessage[]): Content[] {
 					role: 'user' as const,
 					parts: [{
 						functionResponse: {
-							name: msg.tool_call_id,
-							response: JSON.parse(msg.content || '{}'),
+							name: toolNames.get(msg.tool_call_id) ?? msg.tool_call_id,
+							response: toGoogleToolResponse(msg.content),
 						},
 					}],
 				};
@@ -71,6 +85,7 @@ function toGoogleContents(messages: AiModelMessage[]): Content[] {
 					}
 
 					for (const tc of msg.tool_calls) {
+						toolNames.set(tc.id, tc.function.name);
 						const part: Part = {
 							functionCall: {
 								name: tc.function.name,
