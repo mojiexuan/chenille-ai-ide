@@ -33,6 +33,14 @@
 						"path": "./translations/main.i18n.json"
 					},
 					{
+						"id": "chenille.chenille-theme",
+						"path": "./translations/extensions/chenille.chenille-theme.i18n.json"
+					},
+					{
+						"id": "GitHub.copilot-chat",
+						"path": "./translations/extensions/GitHub.copilot-chat.i18n.json"
+					},
+					{
 						"id": "ms-vscode.js-debug",
 						"path": "./translations/extensions/ms-vscode.js-debug.i18n.json"
 					},

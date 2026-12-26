@@ -5,7 +5,7 @@
 
 // Check either a local desktop bundle or the actual resources/app directory of a release.
 import assert from 'node:assert/strict';
-import { readFileSync } from 'node:fs';
+import { existsSync, readdirSync, readFileSync } from 'node:fs';
 import { join, resolve } from 'node:path';
 
 const repo = resolve(import.meta.dirname, '../..');
@@ -35,21 +35,45 @@ let count = 0;
 function tokens(text) {
 	return (text.match(/\{\d+\}|\$\([\w~-]+\)|#[\w.]+#|\]\(command:[^\s)]+/g) ?? []).sort().join(' ');
 }
+
+function checkMessage(id, key, source, value) {
+	if (typeof value !== 'string' || (source && !value)) {
+		errors.push(`Missing ${id}#${key}`);
+	} else if (tokens(source) !== tokens(value)) {
+		errors.push(`Mismatched tokens in ${id}#${key}`);
+	}
+}
+
 for (const [moduleId, entries] of Object.entries(keys)) {
 	assert.equal(entries.length, messages[moduleId].length, moduleId);
 	for (const [index, entry] of entries.entries()) {
 		const key = typeof entry === 'string' ? entry : entry.key;
-		const source = messages[moduleId][index];
-		const value = core[moduleId]?.[key];
-		if (typeof value !== 'string' || (source && !value)) {
-			errors.push(`Missing ${moduleId}#${key}`);
-		} else if (tokens(source) !== tokens(value)) {
-			errors.push(`Mismatched tokens in ${moduleId}#${key}`);
-		}
+		checkMessage(moduleId, key, messages[moduleId][index], core[moduleId]?.[key]);
 		count++;
 	}
 }
 assert(count > 0, 'Empty NLS metadata');
+
+// The set of shipped extensions includes separately bundled and marketplace extensions.
+if (process.argv[2]) {
+	let manifestCount = 0;
+	for (const folder of readdirSync(join(app, 'extensions'))) {
+		const dir = join(app, 'extensions', folder);
+		if (!existsSync(join(dir, 'package.nls.json'))) {
+			continue;
+		}
+		const { publisher, name } = read(dir, 'package.json');
+		const id = `${publisher}.${name}`;
+		const localized = translations.get(id)?.package;
+		for (const [key, entry] of Object.entries(read(dir, 'package.nls.json'))) {
+			const source = typeof entry === 'string' ? entry : entry.message;
+			checkMessage(id, key, source, localized?.[key]);
+			manifestCount++;
+		}
+	}
+	assert(manifestCount > 0, 'No packaged extension manifest messages found');
+	console.log(`Checked ${manifestCount} packaged extension manifest messages.`);
+}
 if (errors.length) {
 	throw new Error(`${errors.length} localization errors:\n${errors.slice(0, 25).join('\n')}`);
 }
